@@ -91,7 +91,7 @@ export function Header({ breadcrumbs, onOpenMobileMenu, onOpenAddClient }: Heade
           c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           c.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
           c.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.industry.toLowerCase().includes(searchQuery.toLowerCase())
+          (c.industry || '').toLowerCase().includes(searchQuery.toLowerCase())
       )
     : [];
 
@@ -215,9 +215,9 @@ export function Header({ breadcrumbs, onOpenMobileMenu, onOpenAddClient }: Heade
                         }`}
                       >
                         <div className="mt-0.5 shrink-0">
-                          {n.type === 'urgent' ? (
+                          {n.type === 'Client overdue' || n.type === 'Deadline approaching' ? (
                             <AlertTriangle className="w-4 h-4 text-amber-500" />
-                          ) : n.type === 'success' ? (
+                          ) : n.type === 'Document approved' || n.type === 'Request completed' ? (
                             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                           ) : (
                             <Info className="w-4 h-4 text-blue-500" />

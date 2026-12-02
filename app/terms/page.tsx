@@ -1,0 +1,4 @@
+import Link from 'next/link';
+export default function TermsPage() {
+  return <main className="min-h-screen bg-slate-50 px-5 py-16"><article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 sm:p-12"><Link href="/" className="text-sm font-bold text-blue-700">← DocFlow</Link><p className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">Draft terms — legal review and approval required before production use.</p><h1 className="mt-6 text-4xl font-black">Terms of Service</h1><div className="mt-6 space-y-4 text-sm leading-7 text-slate-600"><p>DocFlow is currently a frontend demonstration. It does not provide real document storage, email delivery, authentication, payment processing, or automated scheduling.</p><p>Use only non-sensitive sample data. Production terms, service availability, billing, customer obligations, and liability provisions require approved legal language.</p></div></article></main>;
+}

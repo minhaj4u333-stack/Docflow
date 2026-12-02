@@ -69,8 +69,8 @@ export function RecentActivityFeed() {
       <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200/80">
         {activities.slice(0, 6).map((act) => (
           <div key={act.id} className="relative group">
-            <div className={`absolute -left-6 top-1 w-5 h-5 rounded-full border ${getActivityBg(act.type)} flex items-center justify-center shadow-2xs`}>
-              {getActivityIcon(act.type)}
+            <div className={`absolute -left-6 top-1 w-5 h-5 rounded-full border ${getActivityBg(act.type || '')} flex items-center justify-center shadow-2xs`}>
+              {getActivityIcon(act.type || '')}
             </div>
 
             <div className="text-xs">
@@ -89,13 +89,15 @@ export function RecentActivityFeed() {
               )}
 
               <div className="mt-1">
-                <Link
-                  href={`/clients/${act.clientId}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
-                >
-                  <span>{act.clientCompany}</span>
-                  <ArrowRight className="w-2.5 h-2.5" />
-                </Link>
+                {act.clientId && (
+                  <Link
+                    href={`/clients/${act.clientId}`}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                  >
+                    <span>{act.clientCompany || 'View client'}</span>
+                    <ArrowRight className="w-2.5 h-2.5" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import {
   AreaChart,
   Area,
@@ -12,14 +12,18 @@ import {
   Legend,
 } from 'recharts';
 import { MONTHLY_COLLECTION_DATA } from '@/lib/mock-data';
-import { Calendar, TrendingUp } from 'lucide-react';
+import { Calendar } from 'lucide-react';
+
+const subscribeToMount = () => () => {};
+const getClientMountSnapshot = () => true;
+const getServerMountSnapshot = () => false;
 
 export function CollectionProgressChart() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    getClientMountSnapshot,
+    getServerMountSnapshot
+  );
 
   if (!mounted) {
     return (
@@ -89,11 +93,11 @@ export function CollectionProgressChart() {
                 fontSize: '12px',
                 boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
               }}
-              formatter={(value: any, name: any) => {
-                if (name === 'rate') return [`${value}%`, 'Collection Rate'];
-                if (name === 'collected') return [`${value}%`, 'Documents Collected'];
-                if (name === 'pending') return [`${value}%`, 'Pending Follow-up'];
-                return [value, name];
+              formatter={(value, name) => {
+                if (name === 'rate') return [`${value ?? ''}%`, 'Collection Rate'];
+                if (name === 'collected') return [`${value ?? ''}%`, 'Documents Collected'];
+                if (name === 'pending') return [`${value ?? ''}%`, 'Pending Follow-up'];
+                return [value ?? '', name ?? ''];
               }}
             />
             <Legend

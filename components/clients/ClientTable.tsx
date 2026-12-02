@@ -86,6 +86,8 @@ export function ClientTable({
             ) : (
               paginatedClients.map((client) => {
                 const isMenuOpen = activeMenuId === client.id;
+                const progress = client.progress ?? 0;
+                const outstandingDocuments = client.outstandingDocuments || [];
 
                 return (
                   <tr
@@ -145,7 +147,7 @@ export function ClientTable({
                     <td className="py-3.5 px-4">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-semibold text-slate-700">{client.progress}%</span>
+                          <span className="font-semibold text-slate-700">{progress}%</span>
                           <span className="text-slate-400">
                             {client.documentsReceived}/{client.documentsRequired} docs
                           </span>
@@ -153,9 +155,9 @@ export function ClientTable({
                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${getProgressColor(
-                              client.progress
+                              progress
                             )}`}
-                            style={{ width: `${client.progress}%` }}
+                            style={{ width: `${progress}%` }}
                           />
                         </div>
                       </div>
@@ -163,7 +165,7 @@ export function ClientTable({
 
                     {/* 5. Outstanding Documents */}
                     <td className="py-3.5 px-4 max-w-[200px]">
-                      {client.outstandingDocuments.length === 0 ? (
+                      {outstandingDocuments.length === 0 ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                           <FileCheck2 className="w-3 h-3" />
                           All received
@@ -171,14 +173,14 @@ export function ClientTable({
                       ) : (
                         <div className="space-y-1">
                           <span
-                            title={client.outstandingDocuments.join(', ')}
+                            title={outstandingDocuments.join(', ')}
                             className="inline-block text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 max-w-full truncate"
                           >
-                            {client.outstandingDocuments[0]}
+                            {outstandingDocuments[0]}
                           </span>
-                          {client.outstandingDocuments.length > 1 && (
+                          {outstandingDocuments.length > 1 && (
                             <span className="block text-[10px] text-slate-400 font-medium">
-                              +{client.outstandingDocuments.length - 1} more missing
+                              +{outstandingDocuments.length - 1} more missing
                             </span>
                           )}
                         </div>

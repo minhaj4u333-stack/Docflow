@@ -73,9 +73,9 @@ export function AddClientModal({ isOpen, onClose, onSuccess }: AddClientModalPro
     if (!validate()) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    void (async () => {
       try {
-        const created = addClient(formData);
+        const created = await addClient(formData);
         setIsSubmitting(false);
         onClose();
         if (onSuccess) onSuccess(created);
@@ -97,7 +97,7 @@ export function AddClientModal({ isOpen, onClose, onSuccess }: AddClientModalPro
         setIsSubmitting(false);
         console.error(err);
       }
-    }, 300);
+    })();
   };
 
   return (
@@ -156,7 +156,7 @@ export function AddClientModal({ isOpen, onClose, onSuccess }: AddClientModalPro
             </label>
             <select
               value={formData.industry}
-              onChange={(e) => setFormData({ ...formData, industry: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, industry: e.target.value as Client['industry'] })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               {INDUSTRIES.map((ind) => (
@@ -173,7 +173,7 @@ export function AddClientModal({ isOpen, onClose, onSuccess }: AddClientModalPro
             </label>
             <select
               value={formData.businessType}
-              onChange={(e) => setFormData({ ...formData, businessType: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, businessType: e.target.value as BusinessType })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               {BUSINESS_TYPES.map((bt) => (
@@ -198,7 +198,7 @@ export function AddClientModal({ isOpen, onClose, onSuccess }: AddClientModalPro
             </label>
             <select
               value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value as Client['status'] })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="Active">Active</option>

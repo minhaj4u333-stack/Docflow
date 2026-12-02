@@ -64,10 +64,12 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
     }, 200);
   };
 
-  const receivedDocs = client.monthlyDocuments.filter((d) => d.status === 'received');
-  const pendingDocs = client.monthlyDocuments.filter((d) => d.status === 'pending');
-  const reviewDocs = client.monthlyDocuments.filter((d) => d.status === 'review_needed');
-  const overdueDocs = client.monthlyDocuments.filter((d) => d.status === 'overdue');
+  const monthlyDocuments = client.monthlyDocuments || [];
+  const progress = client.progress || 0;
+  const receivedDocs = monthlyDocuments.filter((d) => d.status === 'received');
+  const pendingDocs = monthlyDocuments.filter((d) => d.status === 'pending');
+  const reviewDocs = monthlyDocuments.filter((d) => d.status === 'review_needed');
+  const overdueDocs = monthlyDocuments.filter((d) => d.status === 'overdue');
 
   return (
     <div className="space-y-6">
@@ -168,17 +170,17 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
               <div className="space-y-1">
                 <span className="text-slate-400 font-medium">Entity & Registration</span>
                 <p className="font-semibold text-slate-800">{client.businessType}</p>
-                <p className="text-slate-500">Tax ID: {client.taxId}</p>
-                <p className="text-slate-500">Industry: {client.industry}</p>
+                <p className="text-slate-500">Tax ID: {client.taxId || 'Not provided'}</p>
+                <p className="text-slate-500">Industry: {client.industry || 'Not provided'}</p>
               </div>
 
               <div className="space-y-1">
                 <span className="text-slate-400 font-medium">Accounting Setup</span>
                 <p className="font-semibold text-slate-800">
-                  Assigned: {client.assignedAccountant}
+                  Assigned: {client.assignedAccountant || client.assignedManager}
                 </p>
-                <p className="text-slate-500">Current Period: {client.accountingPeriod}</p>
-                <p className="text-slate-500">Year End: {client.fiscalYearEnd}</p>
+                <p className="text-slate-500">Current Period: {client.accountingPeriod || client.currentPeriod}</p>
+                <p className="text-slate-500">Year End: {client.fiscalYearEnd || client.financialYearEnd}</p>
               </div>
             </div>
           </div>
@@ -188,22 +190,22 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
-                  Document Collection Status: {client.accountingPeriod}
+                  Document Collection Status: {client.accountingPeriod || client.currentPeriod}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Monthly checklist reconciliation and review status
                 </p>
               </div>
               <span className="text-lg font-bold text-slate-900">
-                {client.progress}%
+                {progress}%
               </span>
             </div>
 
             {/* Progress bar */}
             <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${getProgressColor(client.progress)}`}
-                style={{ width: `${client.progress}%` }}
+                className={`h-full rounded-full transition-all duration-300 ${getProgressColor(progress)}`}
+                style={{ width: `${progress}%` }}
               />
             </div>
 
@@ -239,12 +241,12 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
                 <p className="text-xs text-slate-500">Track required financial and tax source records</p>
               </div>
               <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-                {client.monthlyDocuments.length} Documents Tracked
+                {monthlyDocuments.length} Documents Tracked
               </span>
             </div>
 
             <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
-              {client.monthlyDocuments.map((doc) => (
+              {monthlyDocuments.map((doc) => (
                 <div
                   key={doc.id}
                   className="p-4 hover:bg-slate-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -346,6 +348,17 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
 
         {/* Right 1 Column: Phase 2 Automation Placeholder & Client Activity */}
         <div className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-900">Collection health</h3>
+              <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${overdueDocs.length > 0 ? 'bg-rose-50 text-rose-700' : progress >= 75 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{overdueDocs.length > 0 ? 'Overdue' : progress >= 75 ? 'On Track' : 'Needs Attention'}</span>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-slate-50 p-3"><p className="text-lg font-black">{progress}%</p><p className="text-[10px] text-slate-500">Completion</p></div>
+              <div className="rounded-xl bg-slate-50 p-3"><p className="text-lg font-black">{pendingDocs.length}</p><p className="text-[10px] text-slate-500">Outstanding</p></div>
+              <div className="rounded-xl bg-slate-50 p-3"><p className="text-lg font-black">{overdueDocs.length}</p><p className="text-[10px] text-slate-500">Overdue</p></div>
+            </div>
+          </div>
           {/* Phase 2 Document Request Engine Blueprint */}
           <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 shadow-xl border border-slate-700 relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
@@ -417,6 +430,7 @@ export function ClientDetailsView({ client }: ClientDetailsViewProps) {
 
       {/* Edit Client Modal */}
       <EditClientModal
+        key={`${client.id}-${isEditModalOpen ? 'open' : 'closed'}`}
         isOpen={isEditModalOpen}
         client={client}
         onClose={() => setIsEditModalOpen(false)}

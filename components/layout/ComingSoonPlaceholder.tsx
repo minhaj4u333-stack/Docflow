@@ -14,7 +14,8 @@ import {
   BellRing,
   FolderArchive,
   BarChart3,
-  Sliders
+  Sliders,
+  type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,7 @@ interface ComingSoonProps {
   features: Array<{
     title: string;
     detail: string;
-    icon?: any;
+    icon?: LucideIcon;
   }>;
   eta: string;
 }

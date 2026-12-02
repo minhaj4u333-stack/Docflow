@@ -72,6 +72,12 @@ const PERIOD_OPTIONS = [
   'Annual Self-Assessment 2025-26',
 ];
 
+const REMINDER_FREQUENCIES = [
+  { key: 'none', label: 'No Reminders', desc: 'Manual chase only' },
+  { key: '3_days', label: '3 Days Before Due', desc: 'Single friendly reminder' },
+  { key: 'weekly', label: 'Weekly Cadence', desc: 'Repeat until submitted' },
+] as const;
+
 export function RequestWizardModal({ isOpen, onClose, preselectedClientId }: RequestWizardModalProps) {
   const router = useRouter();
   const { clients, createRequest } = useDocFlowStore();
@@ -143,6 +149,11 @@ export function RequestWizardModal({ isOpen, onClose, preselectedClientId }: Req
       c.company.toLowerCase().includes(clientSearch.toLowerCase()) ||
       c.name.toLowerCase().includes(clientSearch.toLowerCase())
   );
+
+  const goToPreviousStep = () =>
+    setCurrentStep((previous) => (previous === 4 ? 3 : previous === 3 ? 2 : 1));
+  const goToNextStep = () =>
+    setCurrentStep((previous) => (previous === 1 ? 2 : previous === 2 ? 3 : 4));
 
   const handleAddPreset = (preset: (typeof PRESET_CATEGORIES)[0]) => {
     // Avoid exact duplicate titles
@@ -557,14 +568,10 @@ export function RequestWizardModal({ isOpen, onClose, preselectedClientId }: Req
                   Automated Reminder Preference (Demo Placeholder)
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {[
-                    { key: 'none', label: 'No Reminders', desc: 'Manual chase only' },
-                    { key: '3_days', label: '3 Days Before Due', desc: 'Single friendly reminder' },
-                    { key: 'weekly', label: 'Weekly Cadence', desc: 'Repeat until submitted' },
-                  ].map((opt) => (
+                  {REMINDER_FREQUENCIES.map((opt) => (
                     <div
                       key={opt.key}
-                      onClick={() => setReminderFrequency(opt.key as any)}
+                      onClick={() => setReminderFrequency(opt.key)}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
                         reminderFrequency === opt.key
                           ? 'bg-blue-50/70 border-blue-500 ring-2 ring-blue-500/20'
@@ -670,7 +677,7 @@ export function RequestWizardModal({ isOpen, onClose, preselectedClientId }: Req
             {currentStep > 1 && (
               <button
                 type="button"
-                onClick={() => setCurrentStep((prev) => (prev - 1) as any)}
+                onClick={goToPreviousStep}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-xl transition-all shadow-sm"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -701,7 +708,7 @@ export function RequestWizardModal({ isOpen, onClose, preselectedClientId }: Req
             ) : (
               <button
                 type="button"
-                onClick={() => setCurrentStep((prev) => (prev + 1) as any)}
+                onClick={goToNextStep}
                 className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-md shadow-blue-600/25"
               >
                 <span>Continue</span>

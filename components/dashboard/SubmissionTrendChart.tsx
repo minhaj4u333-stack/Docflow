@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import {
   BarChart,
   Bar,
@@ -12,14 +12,16 @@ import {
   Legend,
 } from 'recharts';
 import { SUBMISSION_TREND_DATA } from '@/lib/mock-data';
-import { ArrowUpRight } from 'lucide-react';
+const subscribeToMount = () => () => {};
+const getClientMountSnapshot = () => true;
+const getServerMountSnapshot = () => false;
 
 export function SubmissionTrendChart() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    getClientMountSnapshot,
+    getServerMountSnapshot
+  );
 
   if (!mounted) {
     return (

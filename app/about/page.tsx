@@ -1,0 +1,4 @@
+import Link from 'next/link';
+export default function AboutPage() {
+  return <main className="min-h-screen bg-slate-50 px-5 py-16"><article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 sm:p-12"><Link href="/" className="text-sm font-bold text-blue-700">← DocFlow</Link><p className="mt-10 text-xs font-black uppercase tracking-[0.2em] text-blue-600">About DocFlow</p><h1 className="mt-3 text-4xl font-black">Built for calmer client document collections.</h1><p className="mt-6 text-lg leading-8 text-slate-600">DocFlow is a frontend SaaS demonstration for accountants who want to organize requests, client uploads, review activity, and collection status.</p><p className="mt-4 text-sm leading-7 text-slate-600">The product is not connected to production storage, email, authentication, or payment systems. The demo makes workflows visible without claiming real-world delivery or security.</p></article></main>;
+}

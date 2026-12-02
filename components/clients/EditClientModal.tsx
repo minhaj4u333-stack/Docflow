@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useDocFlowStore } from '@/lib/store';
-import { Client, BusinessType, ClientStatus } from '@/lib/types';
+import { Client, BusinessType } from '@/lib/types';
 
 interface EditClientModalProps {
   isOpen: boolean;
@@ -35,44 +35,27 @@ const BUSINESS_TYPES: BusinessType[] = [
   'Limited Company',
 ];
 
+const createFormData = (client: Client | null) => ({
+  name: client?.name ?? '',
+  company: client?.company ?? '',
+  email: client?.email ?? '',
+  phone: client?.phone ?? '',
+  industry: client?.industry ?? 'Marketing Agency',
+  businessType: client?.businessType ?? 'LLC',
+  taxId: client?.taxId ?? '',
+  status: client?.status ?? 'Active',
+  accountingPeriod: client?.accountingPeriod ?? client?.currentPeriod ?? 'November 2026',
+  fiscalYearEnd: client?.fiscalYearEnd ?? client?.financialYearEnd ?? 'Dec 31',
+  notes: client?.notes ?? '',
+});
+
 export function EditClientModal({ isOpen, client, onClose, onSuccess }: EditClientModalProps) {
   const { updateClient } = useDocFlowStore();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    company: '',
-    email: '',
-    phone: '',
-    industry: 'Marketing Agency' as Client['industry'],
-    businessType: 'LLC' as BusinessType,
-    taxId: '',
-    status: 'Active' as ClientStatus,
-    accountingPeriod: 'November 2026',
-    fiscalYearEnd: 'Dec 31',
-    notes: '',
-  });
+  const [formData, setFormData] = useState(() => createFormData(client));
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (client) {
-      setFormData({
-        name: client.name,
-        company: client.company,
-        email: client.email,
-        phone: client.phone,
-        industry: client.industry,
-        businessType: client.businessType,
-        taxId: client.taxId,
-        status: client.status,
-        accountingPeriod: client.accountingPeriod,
-        fiscalYearEnd: client.fiscalYearEnd,
-        notes: client.notes || '',
-      });
-      setErrors({});
-    }
-  }, [client]);
 
   if (!client) return null;
 
@@ -95,12 +78,12 @@ export function EditClientModal({ isOpen, client, onClose, onSuccess }: EditClie
     if (!validate()) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      updateClient(client.id, formData);
+    void (async () => {
+      await updateClient(client.id, formData);
       setIsSubmitting(false);
       onClose();
       if (onSuccess) onSuccess();
-    }, 250);
+    })();
   };
 
   return (
@@ -155,7 +138,7 @@ export function EditClientModal({ isOpen, client, onClose, onSuccess }: EditClie
             </label>
             <select
               value={formData.industry}
-              onChange={(e) => setFormData({ ...formData, industry: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               {INDUSTRIES.map((ind) => (
@@ -172,7 +155,7 @@ export function EditClientModal({ isOpen, client, onClose, onSuccess }: EditClie
             </label>
             <select
               value={formData.businessType}
-              onChange={(e) => setFormData({ ...formData, businessType: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, businessType: e.target.value as BusinessType })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               {BUSINESS_TYPES.map((bt) => (
@@ -196,7 +179,7 @@ export function EditClientModal({ isOpen, client, onClose, onSuccess }: EditClie
             </label>
             <select
               value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value as Client['status'] })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="Active">Active</option>

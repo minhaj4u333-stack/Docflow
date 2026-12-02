@@ -6,8 +6,27 @@ import { DocFlowProvider } from '@/lib/store';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'DocFlow | Accounting Document Collection & Management',
-  description: 'Streamlined document request tracking, client upload portal, and verification for accounting firms.',
+  metadataBase: new URL('https://docflow.example'),
+  title: {
+    default: 'DocFlow | Client Document Collection Software',
+    template: '%s | DocFlow',
+  },
+  description: 'Automate accounting document collection with document requests, client upload workflows, reminders, and collection tracking.',
+  keywords: ['client document collection software', 'accounting document collection', 'automated document requests', 'document collection for accountants', 'bookkeeping document automation'],
+  openGraph: {
+    title: 'DocFlow | Accounting Document Collection',
+    description: 'Automated document requests and client follow-ups for modern accounting firms.',
+    type: 'website',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'DocFlow | Accounting Document Collection',
+    description: 'Organize document requests, uploads, reminders, and review in one workspace.',
+  },
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default function RootLayout({

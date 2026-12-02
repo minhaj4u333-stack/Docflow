@@ -53,7 +53,7 @@ export function LoginForm() {
 
     setIsLoading(true);
     setTimeout(() => {
-      login(email, password);
+      void login(email, password);
       setIsLoading(false);
       router.push('/dashboard');
     }, 600);
@@ -64,7 +64,7 @@ export function LoginForm() {
     setEmail('sarah.jenkins@apexaccounting.com');
     setPassword('••••••••••••');
     setTimeout(() => {
-      login('sarah.jenkins@apexaccounting.com');
+      void login('sarah.jenkins@apexaccounting.com', '••••••••••••');
       setIsLoading(false);
       router.push('/dashboard');
     }, 400);

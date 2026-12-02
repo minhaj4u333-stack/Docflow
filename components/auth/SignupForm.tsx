@@ -65,7 +65,7 @@ export function SignupForm() {
 
     setIsLoading(true);
     setTimeout(() => {
-      signup(formData.name, formData.email, formData.firmName);
+      void signup(formData.name, formData.email, formData.firmName, formData.password);
       setIsLoading(false);
       router.push('/dashboard');
     }, 600);

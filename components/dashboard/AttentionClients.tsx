@@ -22,8 +22,8 @@ export function AttentionClients() {
     .filter(
       (c) =>
         c.status === 'Review Needed' ||
-        c.monthlyDocuments.some((d) => d.status === 'overdue' || d.status === 'review_needed') ||
-        (c.status === 'Pending' && c.progress < 50)
+        (c.monthlyDocuments || []).some((d) => d.status === 'overdue' || d.status === 'review_needed') ||
+        (c.status === 'Pending' && (c.progress || 0) < 50)
     )
     .slice(0, 5);
 
@@ -56,8 +56,11 @@ export function AttentionClients() {
             </div>
           ) : (
             attentionList.map((client) => {
-              const overdueCount = client.monthlyDocuments.filter((d) => d.status === 'overdue').length;
-              const reviewNeededCount = client.monthlyDocuments.filter((d) => d.status === 'review_needed').length;
+              const monthlyDocuments = client.monthlyDocuments || [];
+              const outstandingDocuments = client.outstandingDocuments || [];
+              const progress = client.progress || 0;
+              const overdueCount = monthlyDocuments.filter((d) => d.status === 'overdue').length;
+              const reviewNeededCount = monthlyDocuments.filter((d) => d.status === 'review_needed').length;
 
               return (
                 <div
@@ -89,7 +92,7 @@ export function AttentionClients() {
                         ) : reviewNeededCount > 0 ? (
                           <span className="text-amber-600 font-semibold">{reviewNeededCount} review flag{reviewNeededCount > 1 ? 's' : ''}</span>
                         ) : (
-                          `${client.outstandingDocuments.length} pending docs`
+                          `${outstandingDocuments.length} pending docs`
                         )}
                       </span>
                     </div>
@@ -98,12 +101,12 @@ export function AttentionClients() {
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${getProgressColor(client.progress)}`}
-                          style={{ width: `${client.progress}%` }}
+                          className={`h-full rounded-full transition-all ${getProgressColor(progress)}`}
+                          style={{ width: `${progress}%` }}
                         />
                       </div>
                       <span className="text-[10px] font-semibold text-slate-500 shrink-0">
-                        {client.progress}%
+                        {progress}%
                       </span>
                     </div>
                   </div>
