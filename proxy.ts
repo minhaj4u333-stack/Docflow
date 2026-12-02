@@ -1,10 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
-import { createClient } from "@/utils/supabase/server";
-import { cookies } from "next/headers";
 
 export async function proxy(request: NextRequest) {
-  const response = await updateSession(request);
+  const { response, user } = await updateSession(request);
   const protectedPrefixes = [
     "/dashboard",
     "/clients",
@@ -24,10 +22,7 @@ export async function proxy(request: NextRequest) {
   );
   if (!isProtected) return response;
 
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) {
+  if (!user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);

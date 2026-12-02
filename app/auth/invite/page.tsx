@@ -1,12 +1,13 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/utils/supabase/client';
 
 function InvitationContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const token = searchParams.get('token');
   const [status, setStatus] = useState<'loading' | 'accepted' | 'error'>('loading');
   const [message, setMessage] = useState('Accepting organization invitation...');
@@ -22,7 +23,7 @@ function InvitationContent() {
       const supabase = createClient();
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) {
-        window.location.href = `/login?next=${encodeURIComponent(`/auth/invite?token=${token}`)}`;
+        router.push(`/login?next=${encodeURIComponent(`/auth/invite?token=${token}`)}`);
         return;
       }
       const { error } = await supabase.rpc('accept_org_invitation', { raw_token: token });
@@ -37,7 +38,7 @@ function InvitationContent() {
     };
     void accept();
     return () => { cancelled = true; };
-  }, [token]);
+  }, [router, token]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 p-5">

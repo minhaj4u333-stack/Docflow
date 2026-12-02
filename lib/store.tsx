@@ -28,6 +28,7 @@ import {
 } from './phase3-data';
 import { INITIAL_REQUESTS, INITIAL_ACTIVITIES } from './mock-data';
 import { createClient as createSupabaseBrowserClient } from '@/utils/supabase/client';
+import { hasSupabaseConfig } from '@/utils/supabase/config';
 import { mapClientInput, mapClientRow } from './backend/clients';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { Database } from './database.types';
@@ -198,11 +199,11 @@ export function DocFlowProvider({ children }: { children: React.ReactNode }) {
 
   /* eslint-disable react-hooks/set-state-in-effect -- Hydrate authenticated browser state. */
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
     let cancelled = false;
+    let unsubscribe: (() => void) | null = null;
 
     const hydrate = async (authUser: SupabaseUser | null) => {
-      if (!authUser) {
+      if (!authUser || !hasSupabaseConfig()) {
         setUser(null);
         setOrganization(null);
         setTeamMembers([]);
@@ -210,6 +211,8 @@ export function DocFlowProvider({ children }: { children: React.ReactNode }) {
         setIsLoaded(true);
         return;
       }
+
+      const supabase = createSupabaseBrowserClient();
 
       const [profileResult, membershipResult] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', authUser.id).single(),
@@ -301,12 +304,18 @@ export function DocFlowProvider({ children }: { children: React.ReactNode }) {
       setIsLoaded(true);
     };
 
-    void supabase.auth.getUser().then(({ data }) => {
-      if (!cancelled) void hydrate(data.user);
-    });
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!cancelled) void hydrate(session?.user ?? null);
-    });
+    if (hasSupabaseConfig()) {
+      const supabase = createSupabaseBrowserClient();
+      void supabase.auth.getUser().then(({ data }) => {
+        if (!cancelled) void hydrate(data.user);
+      });
+      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!cancelled) void hydrate(session?.user ?? null);
+      });
+      unsubscribe = () => authListener.subscription.unsubscribe();
+    } else {
+      setIsLoaded(true);
+    }
 
     try {
       const sr = localStorage.getItem(STORAGE_KEY_REQUESTS);
@@ -333,7 +342,7 @@ export function DocFlowProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       cancelled = true;
-      authListener.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -731,8 +740,10 @@ export function DocFlowProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async (): Promise<void> => {
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
+    if (hasSupabaseConfig()) {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+    }
     setUser(null);
     setOrganization(null);
     setTeamMembers([]);

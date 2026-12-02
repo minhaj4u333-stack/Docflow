@@ -1,13 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
-import { getSupabaseConfig } from "./config";
+import { getOptionalSupabaseConfig } from "./config";
 import type { Database } from "@/lib/database.types";
 
 export async function updateSession(request: NextRequest) {
-  const { supabaseUrl, supabasePublishableKey } = getSupabaseConfig();
   let supabaseResponse = NextResponse.next({ request });
+  const config = getOptionalSupabaseConfig();
 
-  const supabase = createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
+  if (!config) {
+    return { response: supabaseResponse, user: null, isConfigured: false };
+  }
+
+  const supabase = createServerClient<Database>(config.supabaseUrl, config.supabasePublishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -25,7 +29,7 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
 
-  return supabaseResponse;
+  return { response: supabaseResponse, user: data.user, isConfigured: true };
 }
